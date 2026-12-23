@@ -123,4 +123,6 @@ class ZakgeldPanel extends HTMLElement {
     if(draft)root.querySelector('#execute').onclick=()=>this.act('execute');
   }
 }
-if(!customElements.get('zakgeld-panel')) customElements.define('zakgeld-panel',ZakgeldPanel);
+const release = new URL(import.meta.url).searchParams.get('v') || 'local';
+const componentName = `zakgeld-panel-${release.toLowerCase().replace(/[^a-z0-9_-]/g,'-')}`;
+if(!customElements.get(componentName)) customElements.define(componentName,ZakgeldPanel);

@@ -2,10 +2,18 @@ const {JSDOM}=require('jsdom');
 const fs=require('fs');const assert=require('node:assert/strict');
 const dom=new JSDOM('<body></body>',{runScripts:'outside-only',url:'https://example.test/zakgeld'});
 const w=dom.window;
+const {SourceTextModule}=require('node:vm');
+let el;
+(async()=>{
+w.customElements.define('zakgeld-panel',class extends w.HTMLElement {});
+const source=fs.readFileSync(require('node:path').join(__dirname,'../custom_components/zakgeld/frontend/zakgeld-panel.js'),'utf8');
+const module=new SourceTextModule(source,{context:dom.getInternalVMContext(),initializeImportMeta(meta){meta.url='https://example.test/zakgeld-static/zakgeld-panel.js?v=9.8.7';}});
+await module.link(()=>{throw new Error('Unexpected dependency');});
+await module.evaluate();
+assert.ok(w.customElements.get('zakgeld-panel-9-8-7'),'a new release must load even when the previous panel is already registered');
 let accounts=[{id:'one',name:'Kind <1>',currency:'EUR',precision:2,balance:500,history:[],draft:null,result:null},{id:'two',name:'Kind 2',currency:'JPY',precision:0,balance:10,history:[],draft:null,result:null}];
 let calls=[], time=100;
-w.eval(fs.readFileSync(require('node:path').join(__dirname,'../custom_components/zakgeld/frontend/zakgeld-panel.js'),'utf8'));
-const el=w.document.createElement('zakgeld-panel');
+el=w.document.createElement('zakgeld-panel-9-8-7');
 el.hass={callWS:async data=>{
   calls.push(data);
   if(data.type==='zakgeld/accounts')return structuredClone(accounts);
@@ -22,7 +30,6 @@ el.hass={callWS:async data=>{
 w.document.body.append(el);
 const tick=()=>new Promise(r=>setTimeout(r,10));
 function enter(amount,direction='withdraw') { el.amount=amount;el.direction=direction;el.changed();el.render(); }
-(async()=>{
 await tick();clearInterval(el.timer);const root=el.shadowRoot;
 assert.equal(root.querySelector('#child').options[0].textContent,'Kind <1>');
 assert.equal(root.querySelector('.screen-animation'),null,'no animation on initial load');
@@ -80,4 +87,4 @@ assert.equal(root.querySelector('.screen-animation'),null,'saved results do not 
 el.showScreenFeedback({success:true},{direction:'deposit',amount:5});el.remove();
 assert.equal(el.screenFeedback,null,'disconnect clears animation timer and state');
 dom.window.close();console.log('Frontend passed: keypad, payments, account switching, three screen animations, NFC outcomes, expiry, no replay, cleanup and reduced motion');
-})().catch(e=>{el.remove();dom.window.close();console.error(e);process.exit(1)});
+})().catch(e=>{el?.remove();dom.window.close();console.error(e);process.exit(1)});

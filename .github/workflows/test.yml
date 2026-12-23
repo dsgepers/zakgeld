@@ -8,12 +8,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
-      - run: pip install babel pytest pytest-asyncio
+      - run: pip install Babel==2.18.0 homeassistant==2026.12.3 pytest pytest-asyncio
       - run: pytest -q
       - run: python -m compileall -q custom_components
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --check custom_components/zakgeld/frontend/zakgeld-panel.js
+      - run: node --input-type=module --check < custom_components/zakgeld/frontend/zakgeld-panel.js
       - run: npm ci
       - run: npm run test:frontend

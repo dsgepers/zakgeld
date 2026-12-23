@@ -12,6 +12,8 @@ Ga naar **Instellingen → Apparaten & diensten → Integratie toevoegen → Zak
 
 Na de eerste rekening verschijnt **Zakgeld** automatisch in de zijbalk, op `/zakgeld`. Vernieuw de pagina als de zijbalk nog niet is bijgewerkt. Dit is een eigen dashboardpagina; een Lovelace-kaart of extra frontend-download is niet nodig.
 
+De rekeningen staan onder **Instellingen → Apparaten & diensten → Integraties → Zakgeld**. Herstart Home Assistant na een update om de bijgewerkte integratiecode en het nieuwe dashboard te laden. Een open dashboard haalt de nieuwe paneelversie op wanneer Home Assistant opnieuw verbindt; herlaad de pagina als de app nog de oude versie toont.
+
 ### Handmatig
 
 Kopieer `custom_components/zakgeld` naar de map `custom_components` van je Home Assistant-configuratie. Herstart en voeg vervolgens de integratie toe.
@@ -79,9 +81,9 @@ Bedragen worden als gehele centen (of de kleinste eenheid van de gekozen valuta)
 
 ```sh
 python -m venv .venv
-.venv/bin/pip install Babel==2.18.0 pytest pytest-asyncio
+.venv/bin/pip install Babel==2.18.0 homeassistant==2026.12.3 pytest pytest-asyncio
 .venv/bin/pytest -q
-node --check custom_components/zakgeld/frontend/zakgeld-panel.js
+node --input-type=module --check < custom_components/zakgeld/frontend/zakgeld-panel.js
 npm ci
 npm run test:frontend
 ```

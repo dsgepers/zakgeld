@@ -1,7 +1,7 @@
 {
   "domain": "zakgeld",
   "name": "Zakgeld",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "codeowners": [
     "@dsgepers"
   ],
@@ -15,7 +15,7 @@
   "documentation": "https://github.com/dsgepers/hass-zakgeld",
   "issue_tracker": "https://github.com/dsgepers/hass-zakgeld/issues",
   "iot_class": "local_push",
-  "integration_type": "helper",
+  "integration_type": "service",
   "requirements": [
     "Babel==2.18.0"
   ]

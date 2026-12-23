@@ -1,6 +1,7 @@
 """Pocket money accounts, services and authenticated terminal panel."""
 import logging
 from pathlib import Path
+import re
 import voluptuous as vol
 from babel.numbers import get_currency_precision
 from homeassistant.components import frontend, panel_custom, websocket_api
@@ -9,6 +10,7 @@ from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
+from homeassistant.loader import async_get_integration
 from .const import DOMAIN, PLATFORMS, SIGNAL
 from .ledger import Account
 
@@ -49,9 +51,12 @@ async def async_setup_entry(hass, entry):
         await store.async_save(account.data)
     hass.data[DOMAIN][entry.entry_id] = (entry, account)
     if not frontend.async_panel_exists(hass, DOMAIN):
-        await panel_custom.async_register_panel(hass, DOMAIN, "zakgeld-panel",
+        integration = await async_get_integration(hass, DOMAIN)
+        version = str(integration.version)
+        component_version = re.sub(r"[^a-z0-9_-]", "-", version.lower())
+        await panel_custom.async_register_panel(hass, DOMAIN, f"zakgeld-panel-{component_version}",
             sidebar_title="Zakgeld", sidebar_icon="mdi:contactless-payment",
-            module_url="/zakgeld-static/zakgeld-panel.js?v=1.1.0")
+            module_url=f"/zakgeld-static/zakgeld-panel.js?v={version}")
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     async def tag_scanned(event):
