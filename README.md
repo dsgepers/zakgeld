@@ -34,6 +34,16 @@ Stel bij **Instellingen → Tags** een tag in via de Home Assistant Companion-ap
 
 Kies in de terminal dat kind, vul bedrag en richting in en druk op **Klaarzetten voor NFC**. Scan binnen vijf minuten de tag om de transactie uit te voeren. Het bedrag wordt na succes gewist. Een tweede scan kan dezelfde opdracht daardoor niet opnieuw uitvoeren. Zonder klaargezet bedrag kan een scan geen geld boeken. Een afgewezen opname blijft tot de vervaltijd klaarstaan.
 
+### Alleen NFC-betalingen
+
+Open bij het gewenste kind **Instellingen → Apparaten & diensten → Integraties → Zakgeld → Configureren** en schakel **Alleen NFC-betalingen** in. De instelling staat standaard uit en geldt per kind, voor zowel bijschrijven als afschrijven.
+
+De hoofdknop in de terminal heet dan **Bevestig bedrag**. Deze zet het gekozen bedrag klaar zonder het saldo te veranderen. De terminal toont **Wachten op NFC**, met het bevestigde bedrag en de richting. Het bedrag en de richting blijven vaststaan totdat je de NFC-tag scant, op **Annuleren** drukt of de vijf minuten zijn verstreken. Er staat in deze modus geen knop **Nu uitvoeren** in het dashboard.
+
+Met **Annuleren** wis je de klaargezette betaling; het saldo en de transactiegeschiedenis blijven gelijk. Annuleren is ook beschikbaar bij klaargezette betalingen in de gewone modus. Na een geslaagde scan verschijnt de bestaande betaalanimatie en is de opdracht gewist.
+
+Je bestaande NFC-automatisering met de knop **Transactie uitvoeren** of de actie `zakgeld.execute` blijft werken. De instelling stuurt de terminal: gewone Home Assistant-acties voor automatiseringen, zoals automatisch zakgeld bijschrijven, blijven beschikbaar. Je kunt dus ook je eigen NFC-automatisering gebruiken zonder een tag-ID in de integratie zelf in te vullen.
+
 Een opdracht hoort bij de rekening en is gedeeld tussen ingelogde apparaten. Een nieuwe opdracht voor hetzelfde kind vervangt de vorige. De terminal toont de klaargezette opdracht en het resultaat ook wanneer de NFC-scan op een ander apparaat plaatsvindt.
 
 ### Zelf automatiseren
@@ -54,6 +64,14 @@ Uitvoeren via een automatie of NFC:
 
 ```yaml
 action: zakgeld.execute
+data:
+  account_id: JOUW_ACCOUNT_ID
+```
+
+Een klaargezette betaling annuleren:
+
+```yaml
+action: zakgeld.cancel
 data:
   account_id: JOUW_ACCOUNT_ID
 ```

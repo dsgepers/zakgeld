@@ -36,12 +36,16 @@ class ZakgeldOptionsFlow(config_entries.OptionsFlow):
     async def async_step_init(self, user_input=None):
         errors = {}
         if user_input is not None:
-            tag = user_input.get("tag_id", "").strip()
+            tag = user_input.get("tag_id", self.config_entry.options.get("tag_id", "")).strip()
             if tag and any(e.entry_id != self.config_entry.entry_id and e.options.get("tag_id") == tag
                            for e in self.hass.config_entries.async_entries(DOMAIN)):
                 errors["base"] = "tag_in_use"
             else:
-                return self.async_create_entry(title="", data={"tag_id": tag})
+                return self.async_create_entry(title="", data={
+                    "tag_id": tag,
+                    "nfc_only": user_input.get("nfc_only", self.config_entry.options.get("nfc_only", False)),
+                })
         return self.async_show_form(step_id="init", errors=errors, data_schema=vol.Schema({
             vol.Optional("tag_id", default=self.config_entry.options.get("tag_id", "")): str,
+            vol.Optional("nfc_only", default=self.config_entry.options.get("nfc_only", False)): bool,
         }))

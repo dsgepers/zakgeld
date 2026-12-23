@@ -49,3 +49,15 @@ transact:
       description: Optionele unieke sleutel; een herhaling binnen de laatste 100 transacties boekt niet opnieuw.
       selector:
         text:
+cancel:
+  name: Klaargezette betaling annuleren
+  description: Wis de klaargezette betaling zonder het saldo te veranderen.
+  fields:
+    account_id:
+      required: true
+      selector:
+        text:
+    draft_id:
+      description: Optionele ID van de verwachte opdracht om een inmiddels vervangen betaling niet te annuleren.
+      selector:
+        text:

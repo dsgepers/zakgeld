@@ -102,3 +102,43 @@ async def test_history_bound(account):
         await account.execute('1', 'deposit')
     assert len(account.data['history']) == 100
     assert account.data['balance'] == 10500
+
+
+async def test_cancel_prevents_later_nfc_execution(account):
+    await account.prepare('2.50', 'deposit')
+    assert await account.cancel() is True
+    assert account.data['draft'] is None
+    assert account.data['history'] == []
+    assert account.data['balance'] == 0
+    assert await account.cancel() is False
+    with pytest.raises(ValueError, match='eerst'):
+        await account.execute()
+
+
+async def test_cancel_cannot_erase_a_replacement_payment(account):
+    await account.prepare('1', 'deposit')
+    old_id = account.data['draft']['id']
+    await account.prepare('3', 'deposit')
+    with pytest.raises(ValueError, match='gewijzigd'):
+        await account.cancel(old_id)
+    assert account.data['draft']['amount'] == 300
+    await account.execute()
+    assert account.data['balance'] == 300
+
+
+async def test_cancellation_storage_error_keeps_prepared_payment(account):
+    await account.prepare('2', 'deposit')
+    async def fail(data):
+        raise OSError('disk full')
+    account.save = fail
+    with pytest.raises(OSError):
+        await account.cancel()
+    assert account.data['draft']['amount'] == 200
+
+
+async def test_cancel_and_scan_are_serialized(account):
+    await account.prepare('1', 'deposit')
+    results = await asyncio.gather(account.cancel(), account.execute(), return_exceptions=True)
+    assert results[0] is True
+    assert isinstance(results[1], ValueError)
+    assert account.data['balance'] == 0

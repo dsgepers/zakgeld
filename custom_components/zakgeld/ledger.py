@@ -51,6 +51,18 @@ class Account:
             data["result"] = None
             await self.commit(data)
 
+    async def cancel(self, draft_id=None):
+        async with self.lock:
+            draft = self.data["draft"]
+            if draft is None:
+                return False
+            if draft_id is not None and draft["id"] != draft_id:
+                raise ValueError("De klaargezette betaling is gewijzigd. Controleer het bedrag opnieuw.")
+            data = deepcopy(self.data)
+            data.update(draft=None, result=None)
+            await self.commit(data)
+            return True
+
     @staticmethod
     def validate_direction(direction):
         if direction not in ("deposit", "withdraw"):

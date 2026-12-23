@@ -18,9 +18,10 @@ el.hass={callWS:async data=>{
   calls.push(data);
   if(data.type==='zakgeld/accounts')return structuredClone(accounts);
   const a=accounts.find(a=>a.id===data.account_id);
+  if(data.action==='cancel') { const cancelled=Boolean(a.draft);a.draft=null;a.result=null;return {success:true,cancelled}; }
   const amount=data.action==='execute'?a.draft.amount:Math.round(Number(data.amount.replace(',','.'))*10**a.precision);
   const direction=data.action==='execute'?a.draft.direction:data.direction;
-  if(data.action==='prepare') { a.draft={amount,direction,expires:Date.now()/1000+300};a.result=null;return {success:true}; }
+  if(data.action==='prepare') { a.draft={id:`draft-${++time}`,amount,direction,expires:Date.now()/1000+300};a.result=null;return {success:true,prepared:true}; }
   if(direction==='withdraw' && amount>a.balance) { a.result={success:false,message:'Onvoldoende saldo',time:++time};throw new Error('Onvoldoende saldo'); }
   a.balance+=direction==='deposit'?amount:-amount;
   const transaction={amount,direction,balance:a.balance,time:++time};
@@ -82,9 +83,69 @@ const select=root.querySelector('#child');select.value='two';select.dispatchEven
 assert.equal(el.selected,'two');assert.match(root.textContent,/JPY/);
 assert.equal(root.querySelector('.screen-animation'),null,'changing children clears feedback');
 
+// NFC-only confirmation prepares both directions, locks the amount and offers cancellation.
+accounts[1].nfc_only=true;
+await el.refresh();
+assert.match(root.querySelector('#pay').textContent,/Bevestig bedrag/);
+assert.equal(root.querySelector('#prepare'),null,'no redundant preparation button');
+for(const direction of ['withdraw','deposit']) {
+  const balance=accounts[1].balance;
+  enter('2',direction);
+  const start=calls.length;
+  root.querySelector('#pay').click();await tick();
+  const commands=calls.slice(start).filter(c=>c.type==='zakgeld/action');
+  assert.equal(commands.length,1);
+  assert.equal(commands[0].action,'prepare','confirm never directly books a payment');
+  assert.equal(commands[0].direction,direction);
+  assert.equal(accounts[1].balance,balance);
+  assert.ok(root.querySelector('#pay').disabled);
+  assert.ok(root.querySelector('#amount').disabled);
+  assert.ok(root.querySelector('[data-key="1"]').disabled);
+  assert.ok(root.querySelector('[data-direction="deposit"]').disabled);
+  assert.equal(root.querySelector('#execute'),null,'no dashboard bypass while waiting for NFC');
+  assert.match(root.querySelector('.pending').textContent,/Wachten op NFC/);
+  assert.equal(root.querySelector('.screen-animation'),null,'waiting is not payment success');
+  const draftId=accounts[1].draft.id;
+  root.querySelector('#cancel').click();await tick();
+  const cancel=calls.findLast(c=>c.action==='cancel');
+  assert.equal(cancel.draft_id,draftId);
+  assert.equal(cancel.amount,undefined);
+  assert.equal(accounts[1].balance,balance);
+  assert.equal(accounts[1].draft,null);
+  assert.equal(root.querySelector('.pending'),null);
+  assert.equal(root.querySelector('.screen-animation'),null,'cancellation is not payment success');
+  assert.ok(!root.querySelector('#amount').disabled);
+  assert.match(root.textContent,/Betaling geannuleerd/);
+}
+// External cancellation, NFC completion, and expiry all clear the waiting state.
+enter('3','deposit');await el.act('prepare');
+accounts[1].draft=null;await el.refresh();
+assert.equal(root.querySelector('.pending'),null);
+assert.ok(!root.textContent.includes('Klaar! Scan'));
+enter('3','deposit');await el.act('prepare');
+accounts[1].draft=null;accounts[1].balance+=3;
+accounts[1].history.unshift({direction:'deposit',amount:3});
+accounts[1].result={success:true,message:'Transactie geslaagd',time:++time};await el.refresh();
+assert.equal(root.querySelector('.pending'),null);
+assert.ok(root.querySelector('.screen-animation.deposit'));
+enter('1');await el.act('prepare');
+const originalNow=w.Date.now;
+w.Date.now=()=>accounts[1].draft.expires*1000+1;
+await el.refresh();
+assert.equal(root.querySelector('.pending'),null,'expiry releases the locked controls even without changed account data');
+assert.ok(!root.querySelector('#amount').disabled);
+w.Date.now=originalNow;
+await el.act('cancel');
+accounts[1].nfc_only=false;await el.refresh();
+enter('1');await el.act('prepare');
+assert.ok(root.querySelector('#execute'),'normal mode retains manual execution');
+assert.ok(root.querySelector('#cancel'),'normal mode also allows cancelling');
+root.querySelector('#cancel').click();await tick();
+assert.equal(root.querySelector('.pending'),null);
+
 el.remove();w.document.body.append(el);await tick();clearInterval(el.timer);
 assert.equal(root.querySelector('.screen-animation'),null,'saved results do not animate on reconnect');
 el.showScreenFeedback({success:true},{direction:'deposit',amount:5});el.remove();
 assert.equal(el.screenFeedback,null,'disconnect clears animation timer and state');
-dom.window.close();console.log('Frontend passed: keypad, payments, account switching, three screen animations, NFC outcomes, expiry, no replay, cleanup and reduced motion');
+dom.window.close();console.log('Frontend passed: keypad, payments, account switching, three screen animations, NFC outcomes, expiry, no replay, cleanup, reduced motion, NFC-only confirmation, cancellation and pending control locks');
 })().catch(e=>{el?.remove();dom.window.close();console.error(e);process.exit(1)});

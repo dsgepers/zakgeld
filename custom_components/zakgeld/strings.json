@@ -19,10 +19,11 @@
   "options": {
     "step": {
       "init": {
-        "title": "NFC-tag koppelen",
-        "description": "Optioneel: de tag-ID uit Instellingen → Tags. Een scan voert de klaargezette transactie uit. Leeg laten schakelt directe tagkoppeling uit.",
+        "title": "Betalingsopties",
+        "description": "Schakel Alleen NFC-betalingen in om bedragen in de terminal alleen te bevestigen en klaar te zetten. Scan daarna een tag om te betalen. Koppel optioneel een tag-ID uit Instellingen → Tags, of blijf je bestaande NFC-automatisering gebruiken.",
         "data": {
-          "tag_id": "NFC tag-ID"
+          "tag_id": "NFC tag-ID",
+          "nfc_only": "Alleen NFC-betalingen"
         }
       }
     },

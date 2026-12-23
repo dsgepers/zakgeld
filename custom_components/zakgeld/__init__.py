@@ -30,13 +30,15 @@ async def async_setup(hass, config):
         except ValueError as err:
             raise HomeAssistantError(str(err)) from err
 
-    for service in ("prepare", "execute", "transact"):
+    for service in ("prepare", "execute", "transact", "cancel"):
         fields = {vol.Required("account_id"): str}
         if service in ("prepare", "transact"):
             fields.update({vol.Required("amount"): vol.Any(str, int, float),
                            vol.Required("direction"): vol.In(["deposit", "withdraw"])})
         if service == "transact":
             fields[vol.Optional("request_id")] = str
+        if service == "cancel":
+            fields[vol.Optional("draft_id")] = str
         hass.services.async_register(DOMAIN, service, handle, schema=vol.Schema(fields))
     return True
 
@@ -92,7 +94,9 @@ async def perform(hass, action, data, context=None):
     try:
         if action == "prepare":
             await account.prepare(**data)
-            return {"success": True}
+            return {"success": True, "prepared": True}
+        if action == "cancel":
+            return {"success": True, "cancelled": await account.cancel(**data)}
         result = await account.execute(**data)
         hass.bus.async_fire("zakgeld_transaction", {"account_id": account_id, **result}, context=context)
         return result
@@ -105,23 +109,36 @@ async def perform(hass, action, data, context=None):
 def websocket_accounts(hass, connection, msg):
     connection.send_result(msg["id"], [{"id": entry.entry_id, "name": entry.title,
         "currency": account.currency, "precision": get_currency_precision(account.currency),
+        "nfc_only": entry.options.get("nfc_only", False),
         **account.data} for entry, account in hass.data[DOMAIN].values()])
 
 
 @websocket_api.websocket_command({vol.Required("type"): "zakgeld/action",
-    vol.Required("action"): vol.In(["prepare", "execute", "transact"]),
+    vol.Required("action"): vol.In(["prepare", "execute", "transact", "cancel"]),
     vol.Required("account_id"): str, vol.Optional("amount"): vol.Any(str, float, int),
-    vol.Optional("direction"): vol.In(["deposit", "withdraw"]), vol.Optional("request_id"): str})
+    vol.Optional("direction"): vol.In(["deposit", "withdraw"]), vol.Optional("request_id"): str,
+    vol.Optional("draft_id"): str})
 @websocket_api.async_response
 async def websocket_action(hass, connection, msg):
     data = {k: v for k, v in msg.items() if k not in ("id", "type", "action")}
     action = msg["action"]
-    if (action in ("prepare", "transact") and not {"amount", "direction"} <= data.keys()
-            or action == "execute" and set(data) != {"account_id"}
-            or action == "prepare" and "request_id" in data):
+    required, optional = {
+        "prepare": ({"account_id", "amount", "direction"}, set()),
+        "transact": ({"account_id", "amount", "direction"}, {"request_id"}),
+        "execute": ({"account_id"}, set()),
+        "cancel": ({"account_id"}, {"draft_id"}),
+    }[action]
+    if not required <= data.keys() or not data.keys() <= required | optional:
         connection.send_error(msg["id"], "invalid_input", "Ongeldige transactie")
         return
     try:
+        pair = hass.data[DOMAIN].get(data["account_id"])
+        if pair and pair[0].options.get("nfc_only", False):
+            if action == "execute":
+                raise ValueError("Deze rekening wacht op NFC. Scan de tag om te betalen.")
+            if action == "transact":
+                action = "prepare"
+                data.pop("request_id", None)
         result = await perform(hass, action, data, connection.context(msg))
         connection.send_result(msg["id"], result)
     except (ValueError, OSError) as err:
