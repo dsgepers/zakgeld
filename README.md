@@ -26,6 +26,8 @@ Kopieer `custom_components/zakgeld` naar de map `custom_components` van je Home 
 
 Het scherm speelt bij pinnen een groen vinkje af en bij bijschrijven een opstijgende munt. Bij onvoldoende saldo verschijnt een rood kruis met een korte schudbeweging en blijft het saldo gelijk. Na 2,8 seconden verschijnt het gewone scherm weer. Dit werkt ook voor transacties via NFC. Bij de toegankelijkheidsinstelling voor minder beweging blijft de bevestiging stil staan. De laatste 100 transacties worden per kind bewaard; de terminal toont de nieuwste acht. Saldo en transacties blijven bewaard na herstart en zitten in een normale Home Assistant-configuratiebackup.
 
+Op een telefoon vult de terminal de beschikbare ruimte onder de bovenbalk. De transactiegeschiedenis open je met het geschiedenisicoon rechtsboven; de lijst verschijnt als overlay en sluit met het kruisje, Escape of een tik erbuiten. Tijdens een klaargezette betaling staat links **Wachten op NFC** met een aftellende klok, en rechts een kruisicoon om te annuleren. De twee knoppen delen de rij in een verhouding van 2:1.
+
 De valuta wordt gekozen bij het aanmaken van een rekening. Deze kan daarna niet worden omgezet: er is geen wisselkoersconversie. EUR heeft twee decimalen; valuta zoals JPY en KWD gebruiken hun eigen precisie.
 
 ## NFC
