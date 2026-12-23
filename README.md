@@ -1,0 +1,89 @@
+# Zakgeld
+
+Een eigen pinterminal voor het zakgeld van je kinderen, in Home Assistant. Gebouwd voor een telefoon in portretstand, met rekeningkeuze, saldo, numeriek toetsenbord, bijschrijven, pinnen en NFC.
+
+## Installeren
+
+### HACS / Marketplace
+
+Voeg `https://github.com/dsgepers/hass-zakgeld` toe als **aangepaste repository**, categorie **Integratie**. Download **Zakgeld**. Herstart Home Assistant als daarom wordt gevraagd.
+
+Ga naar **Instellingen → Apparaten & diensten → Integratie toevoegen → Zakgeld**. Vul de naam, valuta en het beginsaldo in. Herhaal voor ieder kind. De standaardvaluta komt uit Home Assistant, met EUR als terugval.
+
+Na de eerste rekening verschijnt **Zakgeld** automatisch in de zijbalk, op `/zakgeld`. Vernieuw de pagina als de zijbalk nog niet is bijgewerkt. Dit is een eigen dashboardpagina; een Lovelace-kaart of extra frontend-download is niet nodig.
+
+### Handmatig
+
+Kopieer `custom_components/zakgeld` naar de map `custom_components` van je Home Assistant-configuratie. Herstart en voeg vervolgens de integratie toe.
+
+## Gebruiken
+
+1. Kies een kind in de terminal.
+2. Vul een bedrag in en kies **Afschrijven** of **Bijschrijven**.
+3. Druk op **Bedrag pinnen** of **Geld bijschrijven**.
+
+Bij onvoldoende saldo volgt een foutmelding en blijft het saldo gelijk. De laatste 100 transacties worden per kind bewaard; de terminal toont de nieuwste acht. Saldo en transacties blijven bewaard na herstart en zitten in een normale Home Assistant-configuratiebackup.
+
+De valuta wordt gekozen bij het aanmaken van een rekening. Deze kan daarna niet worden omgezet: er is geen wisselkoersconversie. EUR heeft twee decimalen; valuta zoals JPY en KWD gebruiken hun eigen precisie.
+
+## NFC
+
+Stel bij **Instellingen → Tags** een tag in via de Home Assistant Companion-app of gebruik een NFC-lezer die het Home Assistant-event `tag_scanned` verstuurt. Open daarna de opties van de Zakgeld-integratie van het kind en vul diens **NFC tag-ID** in. Iedere gekoppelde tag hoort bij één kind.
+
+Kies in de terminal dat kind, vul bedrag en richting in en druk op **Klaarzetten voor NFC**. Scan binnen vijf minuten de tag om de transactie uit te voeren. Het bedrag wordt na succes gewist. Een tweede scan kan dezelfde opdracht daardoor niet opnieuw uitvoeren. Zonder klaargezet bedrag kan een scan geen geld boeken. Een afgewezen opname blijft tot de vervaltijd klaarstaan.
+
+Een opdracht hoort bij de rekening en is gedeeld tussen ingelogde apparaten. Een nieuwe opdracht voor hetzelfde kind vervangt de vorige. De terminal toont de klaargezette opdracht en het resultaat ook wanneer de NFC-scan op een ander apparaat plaatsvindt.
+
+### Zelf automatiseren
+
+Elke rekening heeft een saldosensor en een knop **Transactie uitvoeren**. Het `account_id` staat in de attributen van de saldosensor (en is de config-entry-ID). Je kunt de knop gebruiken in een eigen tagautomatisering in plaats van de directe tagkoppeling.
+
+Klaarzetten:
+
+```yaml
+action: zakgeld.prepare
+data:
+  account_id: JOUW_ACCOUNT_ID
+  amount: '2.50'
+  direction: withdraw
+```
+
+Uitvoeren via een automatie of NFC:
+
+```yaml
+action: zakgeld.execute
+data:
+  account_id: JOUW_ACCOUNT_ID
+```
+
+Voor bijvoorbeeld wekelijks zakgeld:
+
+```yaml
+action: zakgeld.transact
+data:
+  account_id: JOUW_ACCOUNT_ID
+  amount: '5.00'
+  direction: deposit
+  request_id: "zakgeld-{{ now().strftime('%Y-%W') }}"
+```
+
+`deposit` schrijft bij, `withdraw` schrijft af. Een `request_id` voorkomt dubbel boeken zolang de transactie in de laatste 100 transacties staat. Het event `zakgeld_transaction` bevat bij succes de rekening, richting, het bedrag en nieuwe saldo in de kleinste valuta-eenheid (centen bij EUR).
+
+## Toegang en gegevens
+
+Dit is een huishoudboekje, geen bankkoppeling. Alle ingelogde Home Assistant-gebruikers kunnen de rekeningen bekijken en transacties uitvoeren. Het kind kiezen of een NFC-tag scannen is geen ouderlijke autorisatie. Gebruik een vertrouwd Home Assistant-account voor de terminal.
+
+Bedragen worden als gehele centen (of de kleinste eenheid van de gekozen valuta) opgeslagen. Boekingen per rekening zijn geserialiseerd en worden opgeslagen voordat succes wordt gemeld. De bestanden staan in `.storage/zakgeld.<entry_id>`. Verwijderen van de integratie van een kind verwijdert ook diens saldo en geschiedenis; maak eerst een backup als je die wilt bewaren.
+
+## Ontwikkeling
+
+```sh
+python -m venv .venv
+.venv/bin/pip install Babel==2.18.0 pytest pytest-asyncio
+.venv/bin/pytest -q
+node --check custom_components/zakgeld/frontend/zakgeld-panel.js
+```
+
+Python 3.14 en Home Assistant 2026.12 zijn gebruikt voor de integratiecontrole. De interface is Nederlandstalig; configuratieschermen hebben ook Engelse vertalingen.
+
+MIT-licentie.

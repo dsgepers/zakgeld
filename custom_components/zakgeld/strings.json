@@ -1,0 +1,33 @@
+{
+  "title": "Zakgeld",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Een rekening voor je kind",
+        "description": "Voeg Zakgeld eenmaal per kind toe. Bedragen worden lokaal bewaard.",
+        "data": {
+          "name": "Naam kind",
+          "currency": "Valuta (ISO-code)",
+          "initial_balance": "Beginsaldo"
+        }
+      }
+    },
+    "error": {
+      "invalid_input": "Vul een naam, geldige valuta en niet-negatief beginsaldo in."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "NFC-tag koppelen",
+        "description": "Optioneel: de tag-ID uit Instellingen → Tags. Een scan voert de klaargezette transactie uit. Leeg laten schakelt directe tagkoppeling uit.",
+        "data": {
+          "tag_id": "NFC tag-ID"
+        }
+      }
+    },
+    "error": {
+      "tag_in_use": "Deze tag is al gekoppeld aan een ander kind."
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "title": "Zakgeld",
+  "config": {
+    "step": {
+      "user": {
+        "title": "A child\u2019s pocket money account",
+        "data": {
+          "name": "Child\u2019s name",
+          "currency": "Currency (ISO code)",
+          "initial_balance": "Opening balance"
+        }
+      }
+    },
+    "error": {
+      "invalid_input": "Enter a name, valid currency and non-negative opening balance."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Link NFC tag",
+        "description": "Optional tag ID from Settings \u2192 Tags. A scan executes the prepared transaction. Leave blank to disable.",
+        "data": {
+          "tag_id": "NFC tag ID"
+        }
+      }
+    },
+    "error": {
+      "tag_in_use": "This tag is already linked to another child."
+    }
+  }
+}

@@ -1,0 +1,17 @@
+name: Tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: pip install babel pytest pytest-asyncio
+      - run: pytest -q
+      - run: python -m compileall -q custom_components
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --check custom_components/zakgeld/frontend/zakgeld-panel.js

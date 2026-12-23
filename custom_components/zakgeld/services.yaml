@@ -1,0 +1,51 @@
+prepare:
+  name: Transactie klaarzetten
+  description: Zet een transactie vijf minuten klaar voor NFC of de uitvoerknop.
+  fields:
+    account_id:
+      required: true
+      selector:
+        text:
+    amount:
+      required: true
+      example: '2.50'
+      selector:
+        text:
+    direction:
+      required: true
+      selector:
+        select:
+          options:
+            - deposit
+            - withdraw
+execute:
+  name: Transactie uitvoeren
+  description: Voer de klaargezette transactie eenmaal uit.
+  fields:
+    account_id:
+      required: true
+      selector:
+        text:
+transact:
+  name: Direct bij- of afschrijven
+  description: Voer direct een transactie uit, bijvoorbeeld voor wekelijks zakgeld.
+  fields:
+    account_id:
+      required: true
+      selector:
+        text:
+    amount:
+      required: true
+      selector:
+        text:
+    direction:
+      required: true
+      selector:
+        select:
+          options:
+            - deposit
+            - withdraw
+    request_id:
+      description: Optionele unieke sleutel; een herhaling binnen de laatste 100 transacties boekt niet opnieuw.
+      selector:
+        text:

@@ -1,0 +1,123 @@
+"""Pocket money accounts, services and authenticated terminal panel."""
+import logging
+from pathlib import Path
+import voluptuous as vol
+from babel.numbers import get_currency_precision
+from homeassistant.components import frontend, panel_custom, websocket_api
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.core import callback
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.storage import Store
+from .const import DOMAIN, PLATFORMS, SIGNAL
+from .ledger import Account
+
+_LOGGER = logging.getLogger(__name__)
+
+
+async def async_setup(hass, config):
+    hass.data[DOMAIN] = {}
+    await hass.http.async_register_static_paths([StaticPathConfig(
+        "/zakgeld-static", str(Path(__file__).parent / "frontend"), False)])
+    websocket_api.async_register_command(hass, websocket_accounts)
+    websocket_api.async_register_command(hass, websocket_action)
+
+    async def handle(call):
+        try:
+            return await perform(hass, call.service, dict(call.data), call.context)
+        except ValueError as err:
+            raise HomeAssistantError(str(err)) from err
+
+    for service in ("prepare", "execute", "transact"):
+        fields = {vol.Required("account_id"): str}
+        if service in ("prepare", "transact"):
+            fields.update({vol.Required("amount"): vol.Any(str, int, float),
+                           vol.Required("direction"): vol.In(["deposit", "withdraw"])})
+        if service == "transact":
+            fields[vol.Optional("request_id")] = str
+        hass.services.async_register(DOMAIN, service, handle, schema=vol.Schema(fields))
+    return True
+
+
+async def async_setup_entry(hass, entry):
+    store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
+    account = Account(entry.data["currency"], store.async_save, entry.data["initial_balance"])
+    saved = await store.async_load()
+    if saved is not None:
+        account.data = saved
+    else:
+        await store.async_save(account.data)
+    hass.data[DOMAIN][entry.entry_id] = (entry, account)
+    if not frontend.async_panel_exists(hass, DOMAIN):
+        await panel_custom.async_register_panel(hass, DOMAIN, "zakgeld-panel",
+            sidebar_title="Zakgeld", sidebar_icon="mdi:contactless-payment",
+            module_url="/zakgeld-static/zakgeld-panel.js?v=1.0.0")
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    async def tag_scanned(event):
+        if entry.options.get("tag_id") and event.data.get("tag_id") == entry.options["tag_id"]:
+            try:
+                await perform(hass, "execute", {"account_id": entry.entry_id}, event.context)
+            except ValueError as err:
+                _LOGGER.info("NFC transaction rejected for %s: %s", entry.title, err)
+
+    entry.async_on_unload(hass.bus.async_listen("tag_scanned", tag_scanned))
+    return True
+
+
+async def async_unload_entry(hass, entry):
+    if await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        hass.data[DOMAIN].pop(entry.entry_id)
+        if not hass.data[DOMAIN]:
+            frontend.async_remove_panel(hass, DOMAIN)
+        return True
+    return False
+
+
+async def async_remove_entry(hass, entry):
+    await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}").async_remove()
+
+
+async def perform(hass, action, data, context=None):
+    account_id = data.pop("account_id")
+    pair = hass.data[DOMAIN].get(account_id)
+    if pair is None:
+        raise ValueError("Rekening niet gevonden")
+    _, account = pair
+    try:
+        if action == "prepare":
+            await account.prepare(**data)
+            return {"success": True}
+        result = await account.execute(**data)
+        hass.bus.async_fire("zakgeld_transaction", {"account_id": account_id, **result}, context=context)
+        return result
+    finally:
+        async_dispatcher_send(hass, SIGNAL + account_id)
+
+
+@callback
+@websocket_api.websocket_command({vol.Required("type"): "zakgeld/accounts"})
+def websocket_accounts(hass, connection, msg):
+    connection.send_result(msg["id"], [{"id": entry.entry_id, "name": entry.title,
+        "currency": account.currency, "precision": get_currency_precision(account.currency),
+        **account.data} for entry, account in hass.data[DOMAIN].values()])
+
+
+@websocket_api.websocket_command({vol.Required("type"): "zakgeld/action",
+    vol.Required("action"): vol.In(["prepare", "execute", "transact"]),
+    vol.Required("account_id"): str, vol.Optional("amount"): vol.Any(str, float, int),
+    vol.Optional("direction"): vol.In(["deposit", "withdraw"]), vol.Optional("request_id"): str})
+@websocket_api.async_response
+async def websocket_action(hass, connection, msg):
+    data = {k: v for k, v in msg.items() if k not in ("id", "type", "action")}
+    action = msg["action"]
+    if (action in ("prepare", "transact") and not {"amount", "direction"} <= data.keys()
+            or action == "execute" and set(data) != {"account_id"}
+            or action == "prepare" and "request_id" in data):
+        connection.send_error(msg["id"], "invalid_input", "Ongeldige transactie")
+        return
+    try:
+        result = await perform(hass, action, data, connection.context(msg))
+        connection.send_result(msg["id"], result)
+    except (ValueError, OSError) as err:
+        connection.send_error(msg["id"], "transaction_failed", str(err))
