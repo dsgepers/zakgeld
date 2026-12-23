@@ -82,6 +82,8 @@ python -m venv .venv
 .venv/bin/pip install Babel==2.18.0 pytest pytest-asyncio
 .venv/bin/pytest -q
 node --check custom_components/zakgeld/frontend/zakgeld-panel.js
+npm ci
+npm run test:frontend
 ```
 
 Python 3.14 en Home Assistant 2026.12 zijn gebruikt voor de integratiecontrole. De interface is Nederlandstalig; configuratieschermen hebben ook Engelse vertalingen.
