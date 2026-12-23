@@ -22,7 +22,7 @@ Kopieer `custom_components/zakgeld` naar de map `custom_components` van je Home 
 2. Vul een bedrag in en kies **Afschrijven** of **Bijschrijven**.
 3. Druk op **Bedrag pinnen** of **Geld bijschrijven**.
 
-Bij onvoldoende saldo volgt een foutmelding en blijft het saldo gelijk. De laatste 100 transacties worden per kind bewaard; de terminal toont de nieuwste acht. Saldo en transacties blijven bewaard na herstart en zitten in een normale Home Assistant-configuratiebackup.
+Het scherm speelt bij pinnen een groen vinkje af en bij bijschrijven een opstijgende munt. Bij onvoldoende saldo verschijnt een rood kruis met een korte schudbeweging en blijft het saldo gelijk. Na 2,8 seconden verschijnt het gewone scherm weer. Dit werkt ook voor transacties via NFC. Bij de toegankelijkheidsinstelling voor minder beweging blijft de bevestiging stil staan. De laatste 100 transacties worden per kind bewaard; de terminal toont de nieuwste acht. Saldo en transacties blijven bewaard na herstart en zitten in een normale Home Assistant-configuratiebackup.
 
 De valuta wordt gekozen bij het aanmaken van een rekening. Deze kan daarna niet worden omgezet: er is geen wisselkoersconversie. EUR heeft twee decimalen; valuta zoals JPY en KWD gebruiken hun eigen precisie.
 

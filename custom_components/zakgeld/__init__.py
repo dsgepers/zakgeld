@@ -51,7 +51,7 @@ async def async_setup_entry(hass, entry):
     if not frontend.async_panel_exists(hass, DOMAIN):
         await panel_custom.async_register_panel(hass, DOMAIN, "zakgeld-panel",
             sidebar_title="Zakgeld", sidebar_icon="mdi:contactless-payment",
-            module_url="/zakgeld-static/zakgeld-panel.js?v=1.0.0")
+            module_url="/zakgeld-static/zakgeld-panel.js?v=1.1.0")
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     async def tag_scanned(event):
