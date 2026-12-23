@@ -8,7 +8,8 @@
           "name": "Child’s name",
           "currency": "Currency (ISO code)",
           "initial_balance": "Opening balance"
-        }
+        },
+        "description": "Add Zakgeld once per child. Balances and transactions are stored locally."
       }
     },
     "error": {

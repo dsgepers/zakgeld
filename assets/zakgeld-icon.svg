@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Zakgeld payment terminal</title>
+  <rect x="1" y="1" width="254" height="254" rx="45" fill="#163e37" stroke="#648c77" stroke-width="2"/>
+  <rect x="32" y="28" width="192" height="80" rx="15" fill="#e8f4e3"/>
+  <circle cx="128" cy="68" r="27" fill="#b9f574"/>
+  <path d="M128 54v28M114 68h28" fill="none" stroke="#163e37" stroke-width="7" stroke-linecap="round"/>
+  <g fill="#426d5e">
+    <rect x="32" y="124" width="52" height="25" rx="7"/>
+    <rect x="102" y="124" width="52" height="25" rx="7"/>
+    <rect x="172" y="124" width="52" height="25" rx="7"/>
+    <rect x="32" y="164" width="52" height="25" rx="7"/>
+    <rect x="102" y="164" width="52" height="25" rx="7"/>
+    <rect x="172" y="164" width="52" height="25" rx="7"/>
+    <rect x="32" y="204" width="52" height="25" rx="7"/>
+    <rect x="102" y="204" width="52" height="25" rx="7"/>
+  </g>
+  <rect x="172" y="204" width="52" height="25" rx="7" fill="#b9f574"/>
+</svg>

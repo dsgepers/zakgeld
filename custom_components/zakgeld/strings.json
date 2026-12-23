@@ -3,32 +3,32 @@
   "config": {
     "step": {
       "user": {
-        "title": "Een rekening voor je kind",
-        "description": "Voeg Zakgeld eenmaal per kind toe. Bedragen worden lokaal bewaard.",
+        "title": "A child’s pocket money account",
         "data": {
-          "name": "Naam kind",
-          "currency": "Valuta (ISO-code)",
-          "initial_balance": "Beginsaldo"
-        }
+          "name": "Child’s name",
+          "currency": "Currency (ISO code)",
+          "initial_balance": "Opening balance"
+        },
+        "description": "Add Zakgeld once per child. Balances and transactions are stored locally."
       }
     },
     "error": {
-      "invalid_input": "Vul een naam, geldige valuta en niet-negatief beginsaldo in."
+      "invalid_input": "Enter a name, valid currency and non-negative opening balance."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Betalingsopties",
-        "description": "Schakel Alleen NFC-betalingen in om bedragen in de terminal alleen te bevestigen en klaar te zetten. Scan daarna een tag om te betalen. Koppel optioneel een tag-ID uit Instellingen → Tags, of blijf je bestaande NFC-automatisering gebruiken.",
+        "title": "Payment options",
+        "description": "Enable NFC-only payments to make the terminal confirm and prepare amounts without booking them. Scan a tag to complete the payment. Optionally enter a tag ID from Settings → Tags, or keep using your existing NFC automation.",
         "data": {
-          "tag_id": "NFC tag-ID",
-          "nfc_only": "Alleen NFC-betalingen"
+          "tag_id": "NFC tag ID",
+          "nfc_only": "NFC-only payments"
         }
       }
     },
     "error": {
-      "tag_in_use": "Deze tag is al gekoppeld aan een ander kind."
+      "tag_in_use": "This tag is already linked to another child."
     }
   }
 }

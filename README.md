@@ -1,8 +1,21 @@
 # Zakgeld
 
+[![Tests](https://github.com/dsgepers/hass-zakgeld/actions/workflows/test.yml/badge.svg)](https://github.com/dsgepers/hass-zakgeld/actions/workflows/test.yml)
+[![HACS and Hassfest validation](https://github.com/dsgepers/hass-zakgeld/actions/workflows/validate.yml/badge.svg)](https://github.com/dsgepers/hass-zakgeld/actions/workflows/validate.yml)
+
+Pocket money accounts for children in Home Assistant, with a mobile payment
+terminal and NFC support. Requires **Home Assistant 2026.12.3 or newer**. The
+terminal is in Dutch; integration configuration is available in English and Dutch.
+
+Install as a **custom integration** through HACS / Marketplace. Maintainer
+instructions for a later default-catalog submission are in
+[the HACS submission guide](docs/hacs-submission.md).
+
 Een eigen pinterminal voor het zakgeld van je kinderen, in Home Assistant. Gebouwd voor een telefoon in portretstand, met rekeningkeuze, saldo, numeriek toetsenbord, bijschrijven, pinnen en NFC.
 
 ## Installeren
+
+Ondersteund vanaf **Home Assistant 2026.12.3**.
 
 ### HACS / Marketplace
 
@@ -24,7 +37,7 @@ Kopieer `custom_components/zakgeld` naar de map `custom_components` van je Home 
 2. Vul een bedrag in en kies **Afschrijven** of **Bijschrijven**.
 3. Druk op **Bedrag pinnen** of **Geld bijschrijven**.
 
-Het scherm speelt bij pinnen een groen vinkje af en bij bijschrijven een opstijgende munt. Bij onvoldoende saldo verschijnt een rood kruis met een korte schudbeweging en blijft het saldo gelijk. Na 2,8 seconden verschijnt het gewone scherm weer. Dit werkt ook voor transacties via NFC. Bij de toegankelijkheidsinstelling voor minder beweging blijft de bevestiging stil staan. De laatste 100 transacties worden per kind bewaard; de terminal toont de nieuwste acht. Saldo en transacties blijven bewaard na herstart en zitten in een normale Home Assistant-configuratiebackup.
+Het scherm speelt bij pinnen een groen vinkje af en bij bijschrijven een opstijgende munt. Bij onvoldoende saldo verschijnt een rood kruis met een korte schudbeweging en blijft het saldo gelijk. Na 2,8 seconden verschijnt het gewone scherm weer. Dit werkt ook voor transacties via NFC. Bij de toegankelijkheidsinstelling voor minder beweging blijft de bevestiging stil staan. De laatste 100 transacties worden per kind bewaard; de geschiedenis-overlay toont ze in een apart venster. Saldo en transacties blijven bewaard na herstart en zitten in een normale Home Assistant-configuratiebackup.
 
 Op een telefoon vult de terminal de beschikbare ruimte onder de bovenbalk. De transactiegeschiedenis open je met het geschiedenisicoon rechtsboven; de lijst verschijnt als overlay en sluit met het kruisje, Escape of een tik erbuiten. Tijdens een klaargezette betaling staat links **Wachten op NFC** met een aftellende klok, en rechts een kruisicoon om te annuleren. De twee knoppen delen de rij in een verhouding van 2:1.
 
