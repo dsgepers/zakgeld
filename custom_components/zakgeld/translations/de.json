@@ -1,0 +1,167 @@
+{
+  "title": "Zakgeld",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ein Taschengeldkonto für dein Kind",
+        "description": "Füge Zakgeld einmal pro Kind hinzu. Guthaben und Transaktionen werden lokal gespeichert.",
+        "data": {
+          "name": "Name des Kindes",
+          "currency": "Währung (ISO-Code)",
+          "initial_balance": "Anfangsguthaben"
+        }
+      }
+    },
+    "error": {
+      "invalid_input": "Gib einen Namen, eine gültige Währung und ein nicht negatives Anfangsguthaben ein."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Zahlungs- und Dashboard-Einstellungen",
+        "description": "Bereite Zahlungen für NFC vor und verknüpfe optional einen Tag oder nutze deine bestehende NFC-Automation weiter.",
+        "data": {
+          "tag_id": "NFC-Tag-ID",
+          "nfc_only": "Nur NFC-Zahlungen",
+          "dashboard_language": "Dashboard-Sprache"
+        },
+        "data_description": {
+          "dashboard_language": "Gilt für das gemeinsame Dashboard aller Kinder. Automatisch folgt Home Assistant; nicht unterstützte Sprachen werden durch Englisch ersetzt."
+        }
+      }
+    },
+    "error": {
+      "tag_in_use": "Dieser Tag ist bereits mit einem anderen Kind verknüpft."
+    },
+    "abort": {
+      "invalid_language": "Wähle eine unterstützte Dashboard-Sprache."
+    }
+  },
+  "selector": {
+    "dashboard_language": {
+      "options": {
+        "auto": "Automatisch (Home Assistant)",
+        "en": "English",
+        "nl": "Nederlands",
+        "de": "Deutsch",
+        "es": "Español",
+        "fr": "Français"
+      }
+    },
+    "transaction_direction": {
+      "options": {
+        "deposit": "Einzahlen",
+        "withdraw": "Abheben"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "balance": {
+        "name": "Guthaben"
+      }
+    },
+    "button": {
+      "execute": {
+        "name": "Transaktion ausführen"
+      }
+    }
+  },
+  "services": {
+    "prepare": {
+      "name": "Transaktion vorbereiten",
+      "description": "Bereite eine Transaktion für NFC oder die Ausführungstaste vor. Sie ist fünf Minuten gültig.",
+      "fields": {
+        "account_id": {
+          "name": "Konto-ID"
+        },
+        "amount": {
+          "name": "Betrag"
+        },
+        "direction": {
+          "name": "Richtung"
+        }
+      }
+    },
+    "execute": {
+      "name": "Vorbereitete Transaktion ausführen",
+      "description": "Führe die vorbereitete Transaktion einmal aus.",
+      "fields": {
+        "account_id": {
+          "name": "Konto-ID"
+        }
+      }
+    },
+    "transact": {
+      "name": "Geld einzahlen oder abheben",
+      "description": "Führe eine Transaktion direkt aus, zum Beispiel regelmäßiges Taschengeld.",
+      "fields": {
+        "account_id": {
+          "name": "Konto-ID"
+        },
+        "amount": {
+          "name": "Betrag"
+        },
+        "direction": {
+          "name": "Richtung"
+        },
+        "request_id": {
+          "name": "Eindeutige Anfrage-ID",
+          "description": "Optionaler eindeutiger Schlüssel; eine Wiederholung bucht nicht erneut, solange die Transaktion zu den letzten 100 gehört."
+        }
+      }
+    },
+    "cancel": {
+      "name": "Vorbereitete Zahlung abbrechen",
+      "description": "Lösche die vorgemerkte Zahlung, ohne das Guthaben zu ändern.",
+      "fields": {
+        "account_id": {
+          "name": "Konto-ID"
+        },
+        "draft_id": {
+          "name": "ID der vorbereiteten Zahlung",
+          "description": "Optionale erwartete Zahlungs-ID, damit eine neuere Ersatzzahlung nicht abgebrochen wird."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_currency": {
+      "message": "Wähle eine gültige ISO-Währung, zum Beispiel EUR."
+    },
+    "invalid_amount": {
+      "message": "Gib einen gültigen Betrag ein."
+    },
+    "amount_precision": {
+      "message": "Gib einen positiven Betrag mit der richtigen Anzahl an Nachkommastellen ein."
+    },
+    "draft_changed": {
+      "message": "Die vorgemerkte Zahlung wurde geändert. Prüfe den Betrag erneut."
+    },
+    "invalid_direction": {
+      "message": "Wähle Einzahlen oder Abheben."
+    },
+    "draft_expired": {
+      "message": "Bereite zuerst eine Zahlung vor; sie ist 5 Minuten gültig."
+    },
+    "insufficient_funds": {
+      "message": "Nicht genügend Guthaben."
+    },
+    "balance_limit": {
+      "message": "Das maximale Guthaben wurde erreicht."
+    },
+    "account_not_found": {
+      "message": "Konto nicht gefunden."
+    },
+    "nfc_required": {
+      "message": "Dieses Konto erfordert NFC. Scanne den Tag zum Bezahlen."
+    },
+    "transaction_failed": {
+      "message": "Zahlung fehlgeschlagen. Versuche es erneut."
+    },
+    "invalid_input": {
+      "message": "Prüfe die Zahlungsdaten und versuche es erneut."
+    }
+  }
+}

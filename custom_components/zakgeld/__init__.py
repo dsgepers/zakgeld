@@ -13,7 +13,8 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
 from .const import DOMAIN, PLATFORMS, SIGNAL
-from .ledger import Account
+from .ledger import Account, LedgerError
+from .settings import DEFAULT_SETTINGS, SETTINGS_KEY, async_get_settings
 
 _LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -21,16 +22,20 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 async def async_setup(hass, config):
     hass.data[DOMAIN] = {}
+    await async_get_settings(hass)
     await hass.http.async_register_static_paths([StaticPathConfig(
         "/zakgeld-static", str(Path(__file__).parent / "frontend"), False)])
     websocket_api.async_register_command(hass, websocket_accounts)
+    websocket_api.async_register_command(hass, websocket_settings)
     websocket_api.async_register_command(hass, websocket_action)
 
     async def handle(call):
         try:
             return await perform(hass, call.service, dict(call.data), call.context)
-        except ValueError as err:
-            raise HomeAssistantError(str(err)) from err
+        except LedgerError as err:
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key=err.code) from err
+        except (ValueError, OSError) as err:
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="transaction_failed") from err
 
     for service in ("prepare", "execute", "transact", "cancel"):
         fields = {vol.Required("account_id"): str}
@@ -91,7 +96,7 @@ async def perform(hass, action, data, context=None):
     account_id = data.pop("account_id")
     pair = hass.data[DOMAIN].get(account_id)
     if pair is None:
-        raise ValueError("Rekening niet gevonden")
+        raise LedgerError("account_not_found", "Rekening niet gevonden")
     _, account = pair
     try:
         if action == "prepare":
@@ -113,6 +118,12 @@ def websocket_accounts(hass, connection, msg):
         "currency": account.currency, "precision": get_currency_precision(account.currency),
         "nfc_only": entry.options.get("nfc_only", False),
         **account.data} for entry, account in hass.data[DOMAIN].values()])
+
+
+@callback
+@websocket_api.websocket_command({vol.Required("type"): "zakgeld/settings"})
+def websocket_settings(hass, connection, msg):
+    connection.send_result(msg["id"], dict(hass.data.get(SETTINGS_KEY, DEFAULT_SETTINGS)))
 
 
 @websocket_api.websocket_command({vol.Required("type"): "zakgeld/action",
@@ -137,11 +148,13 @@ async def websocket_action(hass, connection, msg):
         pair = hass.data[DOMAIN].get(data["account_id"])
         if pair and pair[0].options.get("nfc_only", False):
             if action == "execute":
-                raise ValueError("Deze rekening wacht op NFC. Scan de tag om te betalen.")
+                raise LedgerError("nfc_required", "Deze rekening wacht op NFC. Scan de tag om te betalen.")
             if action == "transact":
                 action = "prepare"
                 data.pop("request_id", None)
         result = await perform(hass, action, data, connection.context(msg))
         connection.send_result(msg["id"], result)
+    except LedgerError as err:
+        connection.send_error(msg["id"], err.code, str(err))
     except (ValueError, OSError) as err:
         connection.send_error(msg["id"], "transaction_failed", str(err))

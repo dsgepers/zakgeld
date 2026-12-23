@@ -138,7 +138,7 @@ async def test_nfc_option_save_keeps_tag_and_supports_disabling(hass, terminal):
     flow.hass = hass
     flow.handler = 'test'
     form = await flow.async_step_init()
-    assert form['data_schema']({}) == {'tag_id': 'tag-1', 'nfc_only': True}
+    assert form['data_schema']({}) == {'tag_id': 'tag-1', 'nfc_only': True, 'dashboard_language': 'auto'}
     result = await flow.async_step_init({'nfc_only': False})
     assert result['data'] == {'tag_id': 'tag-1', 'nfc_only': False}
 
@@ -168,3 +168,70 @@ async def test_invalid_action_fields_cannot_bypass_terminal_rules(hass, terminal
     assert not replies
     assert account.data['balance'] == 500
     assert account.data['draft'] is None
+
+
+async def test_shared_dashboard_language_is_durable_and_defaults_to_auto(hass):
+    from custom_components.zakgeld.settings import SETTINGS_KEY, async_get_settings, async_set_language
+    assert await async_get_settings(hass) == {'dashboard_language': 'auto'}
+    await async_set_language(hass, 'fr')
+    hass.data.pop(SETTINGS_KEY)
+    assert await async_get_settings(hass) == {'dashboard_language': 'fr'}
+    with pytest.raises(ValueError):
+        await async_set_language(hass, 'pt')
+    assert await async_get_settings(hass) == {'dashboard_language': 'fr'}
+
+
+async def test_language_option_is_shared_without_overwriting_child_nfc_settings(hass, terminal):
+    from custom_components.zakgeld.config_flow import ZakgeldOptionsFlow
+    from custom_components.zakgeld.settings import async_get_settings
+    entry, _, _, _, _ = terminal
+    other = SimpleNamespace(entry_id='other', options={'tag_id': 'tag-2', 'nfc_only': False})
+    entries = {'test': entry, 'other': other}
+    hass.config_entries = SimpleNamespace(async_get_known_entry=entries.__getitem__,
+                                          async_entries=lambda domain: list(entries.values()))
+    flow = ZakgeldOptionsFlow(); flow.hass = hass; flow.handler = 'test'
+    result = await flow.async_step_init({'dashboard_language': 'es'})
+    assert result['data'] == {'tag_id': 'tag-1', 'nfc_only': True}
+    assert await async_get_settings(hass) == {'dashboard_language': 'es'}
+    second = ZakgeldOptionsFlow(); second.hass = hass; second.handler = 'other'
+    form = await second.async_step_init()
+    assert form['data_schema']({}) == {'tag_id': 'tag-2', 'nfc_only': False, 'dashboard_language': 'es'}
+
+
+async def test_failed_language_save_keeps_previous_language(hass, monkeypatch):
+    from custom_components.zakgeld.settings import async_get_settings, async_set_language
+    from homeassistant.helpers.storage import Store
+    await async_set_language(hass, 'de')
+    monkeypatch.setattr(Store, 'async_save', AsyncMock(side_effect=OSError('disk full')))
+    with pytest.raises(OSError):
+        await async_set_language(hass, 'fr')
+    assert await async_get_settings(hass) == {'dashboard_language': 'de'}
+
+
+def test_home_assistant_translations_cover_every_supported_language():
+    def leaves(value, prefix=''):
+        result = {}
+        for key, item in value.items():
+            path = prefix + '.' + key
+            if isinstance(item, dict):
+                result.update(leaves(item, path))
+            else:
+                result[path] = item
+        return result
+    source = leaves(json.loads((COMPONENT / 'strings.json').read_text()))
+    for language in ['en', 'nl', 'de', 'es', 'fr']:
+        translated = leaves(json.loads((COMPONENT / 'translations' / f'{language}.json').read_text()))
+        assert translated.keys() == source.keys(), language
+        assert all(isinstance(value, str) and value for value in translated.values()), language
+
+
+async def test_settings_endpoint_returns_forced_language_for_all_clients(hass, terminal):
+    from custom_components.zakgeld import websocket_settings
+    from custom_components.zakgeld.settings import async_set_language
+    _, _, connection, replies, _ = terminal
+    await async_set_language(hass, 'de')
+    websocket_settings(hass, connection, {'id': 1})
+    assert replies[-1] == {'dashboard_language': 'de'}
+    await async_set_language(hass, 'auto')
+    websocket_settings(hass, connection, {'id': 2})
+    assert replies[-1] == {'dashboard_language': 'auto'}

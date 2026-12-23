@@ -8,18 +8,18 @@ The repository owner is `dsgepers`, the integration domain is `zakgeld`, and the
 catalog entry must be exactly:
 
 ```json
-"dsgepers/hass-zakgeld"
+"dsgepers/zakgeld"
 ```
 
 ## Validation and release evidence
 
-The [Validate workflow](https://github.com/dsgepers/hass-zakgeld/actions/workflows/validate.yml)
+The [Validate workflow](https://github.com/dsgepers/zakgeld/actions/workflows/validate.yml)
 runs the official **HACS** and **Hassfest** actions on pushes, pull requests,
 published releases, weekly, and on demand. No HACS checks are ignored. The
-[Tests workflow](https://github.com/dsgepers/hass-zakgeld/actions/workflows/test.yml)
+[Tests workflow](https://github.com/dsgepers/zakgeld/actions/workflows/test.yml)
 also exercises the ledger, Home Assistant registration, and terminal interactions.
 
-The [1.3.1 release](https://github.com/dsgepers/hass-zakgeld/releases/tag/v1.3.1)
+The [1.3.1 release](https://github.com/dsgepers/zakgeld/releases/tag/v1.3.1)
 contains the initial HACS preparation and links to the successful validation run
 completed before publication. For a later submission, use the latest release and
 fresh successful validation runs rather than assuming old results still apply.
@@ -35,8 +35,10 @@ fresh successful validation runs rather than assuming old results still apply.
   automated tests and installation checks; older versions are not claimed.
 - `manifest.json` identifies the integration, configuration flow, version,
   dependencies, documentation, issue tracker, requirements and owners.
-- `strings.json` is the canonical English configuration text; English and Dutch
-  translations are included. The terminal interface itself is Dutch.
+- `strings.json` is the canonical English configuration text; English, Dutch, German, Spanish and French
+  translations are included for configuration, entities, actions and the terminal.
+  A shared dashboard-language override can force a language; Automatic follows
+  Home Assistant and falls back to English for unsupported languages.
 - Local brand assets are bundled in `custom_components/zakgeld/brand/`:
   `icon.png` (256×256) and `icon@2x.png` (512×512), with transparency. The original
   MIT-licensed vector is `assets/zakgeld-icon.svg`; regenerate with
@@ -65,7 +67,7 @@ is not needed for this integration's supported Home Assistant versions.
    catalog PR template requires those links; workflow landing pages are not
    substitutes for a particular successful run.
 6. In a **personal fork** of `hacs/default`, create a branch from current upstream
-   `master`. Add `dsgepers/hass-zakgeld` to the JSON array in the root `integration`
+   `master`. Add `dsgepers/zakgeld` to the JSON array in the root `integration`
    file, preserving its alphabetical sorting and exact capitalization. Change
    no other catalog entries.
 7. Complete the current upstream PR template truthfully, enable maintainer edits,

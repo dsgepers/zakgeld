@@ -1,5 +1,5 @@
 {
-  "name": "hass-zakgeld-tests",
+  "name": "zakgeld-tests",
   "private": true,
   "scripts": { "test:frontend": "node --experimental-vm-modules tests/frontend.cjs" },
   "devDependencies": { "jsdom": "^27.4.0" }

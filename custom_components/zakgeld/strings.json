@@ -4,12 +4,12 @@
     "step": {
       "user": {
         "title": "A child’s pocket money account",
+        "description": "Add Zakgeld once per child. Balances and transactions are stored locally.",
         "data": {
           "name": "Child’s name",
           "currency": "Currency (ISO code)",
           "initial_balance": "Opening balance"
-        },
-        "description": "Add Zakgeld once per child. Balances and transactions are stored locally."
+        }
       }
     },
     "error": {
@@ -19,16 +19,149 @@
   "options": {
     "step": {
       "init": {
-        "title": "Payment options",
-        "description": "Enable NFC-only payments to make the terminal confirm and prepare amounts without booking them. Scan a tag to complete the payment. Optionally enter a tag ID from Settings → Tags, or keep using your existing NFC automation.",
+        "title": "Payment and dashboard options",
+        "description": "Prepare payments for NFC and optionally link a tag, or keep using your existing NFC automation.",
         "data": {
           "tag_id": "NFC tag ID",
-          "nfc_only": "NFC-only payments"
+          "nfc_only": "NFC-only payments",
+          "dashboard_language": "Dashboard language"
+        },
+        "data_description": {
+          "dashboard_language": "Applies to the shared dashboard for all children. Automatic follows Home Assistant; unsupported languages fall back to English."
         }
       }
     },
     "error": {
       "tag_in_use": "This tag is already linked to another child."
+    },
+    "abort": {
+      "invalid_language": "Choose a supported dashboard language."
+    }
+  },
+  "selector": {
+    "dashboard_language": {
+      "options": {
+        "auto": "Automatic (Home Assistant)",
+        "en": "English",
+        "nl": "Nederlands",
+        "de": "Deutsch",
+        "es": "Español",
+        "fr": "Français"
+      }
+    },
+    "transaction_direction": {
+      "options": {
+        "deposit": "Add money",
+        "withdraw": "Withdraw"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "balance": {
+        "name": "Balance"
+      }
+    },
+    "button": {
+      "execute": {
+        "name": "Execute transaction"
+      }
+    }
+  },
+  "services": {
+    "prepare": {
+      "name": "Prepare transaction",
+      "description": "Prepare a transaction for NFC or the execute button. Valid for five minutes.",
+      "fields": {
+        "account_id": {
+          "name": "Account ID"
+        },
+        "amount": {
+          "name": "Amount"
+        },
+        "direction": {
+          "name": "Direction"
+        }
+      }
+    },
+    "execute": {
+      "name": "Execute prepared transaction",
+      "description": "Execute the prepared transaction once.",
+      "fields": {
+        "account_id": {
+          "name": "Account ID"
+        }
+      }
+    },
+    "transact": {
+      "name": "Add or withdraw money",
+      "description": "Execute a transaction directly, for example scheduled pocket money.",
+      "fields": {
+        "account_id": {
+          "name": "Account ID"
+        },
+        "amount": {
+          "name": "Amount"
+        },
+        "direction": {
+          "name": "Direction"
+        },
+        "request_id": {
+          "name": "Unique request ID",
+          "description": "Optional unique key; repeating it does not book again while the transaction is in the last 100 entries."
+        }
+      }
+    },
+    "cancel": {
+      "name": "Cancel prepared payment",
+      "description": "Clear the pending payment without changing the balance.",
+      "fields": {
+        "account_id": {
+          "name": "Account ID"
+        },
+        "draft_id": {
+          "name": "Prepared payment ID",
+          "description": "Optional expected payment ID, to avoid cancelling a newer replacement payment."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_currency": {
+      "message": "Choose a valid ISO currency, such as EUR."
+    },
+    "invalid_amount": {
+      "message": "Enter a valid amount."
+    },
+    "amount_precision": {
+      "message": "Enter a positive amount with the correct number of decimal places."
+    },
+    "draft_changed": {
+      "message": "The prepared payment has changed. Check the amount again."
+    },
+    "invalid_direction": {
+      "message": "Choose whether to add or withdraw money."
+    },
+    "draft_expired": {
+      "message": "Prepare a payment first; it is valid for 5 minutes."
+    },
+    "insufficient_funds": {
+      "message": "Insufficient funds."
+    },
+    "balance_limit": {
+      "message": "The maximum balance has been reached."
+    },
+    "account_not_found": {
+      "message": "Account not found."
+    },
+    "nfc_required": {
+      "message": "This account requires NFC. Scan the tag to pay."
+    },
+    "transaction_failed": {
+      "message": "Payment failed. Please try again."
+    },
+    "invalid_input": {
+      "message": "Check the payment details and try again."
     }
   }
 }

@@ -1,8 +1,10 @@
 """One independent entry per child."""
 import voluptuous as vol
 from homeassistant import config_entries
+from homeassistant.helpers import selector
 from .const import DOMAIN
 from .ledger import currency_code, minor_units
+from .settings import LANGUAGES, async_get_settings, async_set_language
 
 
 class ZakgeldConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -35,12 +37,17 @@ class ZakgeldConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 class ZakgeldOptionsFlow(config_entries.OptionsFlow):
     async def async_step_init(self, user_input=None):
         errors = {}
+        settings = await async_get_settings(self.hass)
         if user_input is not None:
             tag = user_input.get("tag_id", self.config_entry.options.get("tag_id", "")).strip()
             if tag and any(e.entry_id != self.config_entry.entry_id and e.options.get("tag_id") == tag
                            for e in self.hass.config_entries.async_entries(DOMAIN)):
                 errors["base"] = "tag_in_use"
             else:
+                language = user_input.get("dashboard_language", settings["dashboard_language"])
+                if language not in LANGUAGES:
+                    return self.async_abort(reason="invalid_language")
+                await async_set_language(self.hass, language)
                 return self.async_create_entry(title="", data={
                     "tag_id": tag,
                     "nfc_only": user_input.get("nfc_only", self.config_entry.options.get("nfc_only", False)),
@@ -48,4 +55,8 @@ class ZakgeldOptionsFlow(config_entries.OptionsFlow):
         return self.async_show_form(step_id="init", errors=errors, data_schema=vol.Schema({
             vol.Optional("tag_id", default=self.config_entry.options.get("tag_id", "")): str,
             vol.Optional("nfc_only", default=self.config_entry.options.get("nfc_only", False)): bool,
+            vol.Optional("dashboard_language", default=settings["dashboard_language"]): selector.SelectSelector({
+                "options": list(LANGUAGES), "translation_key": "dashboard_language",
+                "mode": selector.SelectSelectorMode.DROPDOWN,
+            }),
         }))

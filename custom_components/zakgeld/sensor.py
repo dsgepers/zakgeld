@@ -10,7 +10,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
 
 class Balance(ZakgeldEntity, SensorEntity):
-    _attr_name = "Saldo"
+    _attr_translation_key = "balance"
     _attr_icon = "mdi:piggy-bank"
     _attr_device_class = SensorDeviceClass.MONETARY
 

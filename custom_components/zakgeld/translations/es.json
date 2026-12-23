@@ -1,0 +1,167 @@
+{
+  "title": "Zakgeld",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Una cuenta de paga para tu hijo o hija",
+        "description": "Añade Zakgeld una vez por cada menor. Los saldos y las transacciones se guardan localmente.",
+        "data": {
+          "name": "Nombre del menor",
+          "currency": "Divisa (código ISO)",
+          "initial_balance": "Saldo inicial"
+        }
+      }
+    },
+    "error": {
+      "invalid_input": "Introduce un nombre, una divisa válida y un saldo inicial no negativo."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opciones de pago y del panel",
+        "description": "Prepara pagos para NFC y vincula una etiqueta si lo deseas, o sigue usando tu automatización NFC actual.",
+        "data": {
+          "tag_id": "ID de etiqueta NFC",
+          "nfc_only": "Solo pagos NFC",
+          "dashboard_language": "Idioma del panel"
+        },
+        "data_description": {
+          "dashboard_language": "Se aplica al panel compartido de todos los menores. Automático sigue el idioma de Home Assistant; si no está disponible, se usa inglés."
+        }
+      }
+    },
+    "error": {
+      "tag_in_use": "Esta etiqueta ya está vinculada a otro menor."
+    },
+    "abort": {
+      "invalid_language": "Elige un idioma compatible para el panel."
+    }
+  },
+  "selector": {
+    "dashboard_language": {
+      "options": {
+        "auto": "Automático (Home Assistant)",
+        "en": "English",
+        "nl": "Nederlands",
+        "de": "Deutsch",
+        "es": "Español",
+        "fr": "Français"
+      }
+    },
+    "transaction_direction": {
+      "options": {
+        "deposit": "Añadir dinero",
+        "withdraw": "Retirar"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "balance": {
+        "name": "Saldo"
+      }
+    },
+    "button": {
+      "execute": {
+        "name": "Ejecutar transacción"
+      }
+    }
+  },
+  "services": {
+    "prepare": {
+      "name": "Preparar transacción",
+      "description": "Prepara una transacción para NFC o el botón de ejecución. Es válida durante cinco minutos.",
+      "fields": {
+        "account_id": {
+          "name": "ID de cuenta"
+        },
+        "amount": {
+          "name": "Importe"
+        },
+        "direction": {
+          "name": "Dirección"
+        }
+      }
+    },
+    "execute": {
+      "name": "Ejecutar transacción preparada",
+      "description": "Ejecuta una sola vez la transacción preparada.",
+      "fields": {
+        "account_id": {
+          "name": "ID de cuenta"
+        }
+      }
+    },
+    "transact": {
+      "name": "Añadir o retirar dinero",
+      "description": "Ejecuta una transacción directamente, como la paga periódica.",
+      "fields": {
+        "account_id": {
+          "name": "ID de cuenta"
+        },
+        "amount": {
+          "name": "Importe"
+        },
+        "direction": {
+          "name": "Dirección"
+        },
+        "request_id": {
+          "name": "ID único de solicitud",
+          "description": "Clave única opcional; repetirla no vuelve a registrar la operación mientras esté entre las últimas 100."
+        }
+      }
+    },
+    "cancel": {
+      "name": "Cancelar pago preparado",
+      "description": "Elimina el pago pendiente sin cambiar el saldo.",
+      "fields": {
+        "account_id": {
+          "name": "ID de cuenta"
+        },
+        "draft_id": {
+          "name": "ID del pago preparado",
+          "description": "ID esperado opcional para no cancelar un pago más reciente que lo haya sustituido."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_currency": {
+      "message": "Elige una divisa ISO válida, como EUR."
+    },
+    "invalid_amount": {
+      "message": "Introduce un importe válido."
+    },
+    "amount_precision": {
+      "message": "Introduce un importe positivo con el número correcto de decimales."
+    },
+    "draft_changed": {
+      "message": "El pago preparado ha cambiado. Comprueba el importe de nuevo."
+    },
+    "invalid_direction": {
+      "message": "Elige añadir o retirar dinero."
+    },
+    "draft_expired": {
+      "message": "Prepara primero un pago; es válido durante 5 minutos."
+    },
+    "insufficient_funds": {
+      "message": "Saldo insuficiente."
+    },
+    "balance_limit": {
+      "message": "Se ha alcanzado el saldo máximo."
+    },
+    "account_not_found": {
+      "message": "No se ha encontrado la cuenta."
+    },
+    "nfc_required": {
+      "message": "Esta cuenta requiere NFC. Escanea la etiqueta para pagar."
+    },
+    "transaction_failed": {
+      "message": "El pago ha fallado. Inténtalo de nuevo."
+    },
+    "invalid_input": {
+      "message": "Comprueba los datos del pago e inténtalo de nuevo."
+    }
+  }
+}

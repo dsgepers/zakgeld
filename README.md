@@ -1,11 +1,10 @@
 # Zakgeld
 
-[![Tests](https://github.com/dsgepers/hass-zakgeld/actions/workflows/test.yml/badge.svg)](https://github.com/dsgepers/hass-zakgeld/actions/workflows/test.yml)
-[![HACS and Hassfest validation](https://github.com/dsgepers/hass-zakgeld/actions/workflows/validate.yml/badge.svg)](https://github.com/dsgepers/hass-zakgeld/actions/workflows/validate.yml)
+[![Tests](https://github.com/dsgepers/zakgeld/actions/workflows/test.yml/badge.svg)](https://github.com/dsgepers/zakgeld/actions/workflows/test.yml)
+[![HACS and Hassfest validation](https://github.com/dsgepers/zakgeld/actions/workflows/validate.yml/badge.svg)](https://github.com/dsgepers/zakgeld/actions/workflows/validate.yml)
 
 Pocket money accounts for children in Home Assistant, with a mobile payment
-terminal and NFC support. Requires **Home Assistant 2026.12.3 or newer**. The
-terminal is in Dutch; integration configuration is available in English and Dutch.
+terminal and NFC support. Requires **Home Assistant 2026.12.3 or newer**. The terminal and integration configuration support English, Dutch, German, Spanish and French. Automatic follows Home Assistant and falls back to English for unsupported languages.
 
 Install as a **custom integration** through HACS / Marketplace. Maintainer
 instructions for a later default-catalog submission are in
@@ -13,13 +12,15 @@ instructions for a later default-catalog submission are in
 
 Een eigen pinterminal voor het zakgeld van je kinderen, in Home Assistant. Gebouwd voor een telefoon in portretstand, met rekeningkeuze, saldo, numeriek toetsenbord, bijschrijven, pinnen en NFC.
 
+De repository heet nu **`dsgepers/zakgeld`**. De eerdere GitHub-URL verwijst door; de Home Assistant-integratiedomeinnaam blijft `zakgeld`, zodat rekeningen en NFC-automatiseringen behouden blijven.
+
 ## Installeren
 
 Ondersteund vanaf **Home Assistant 2026.12.3**.
 
 ### HACS / Marketplace
 
-Voeg `https://github.com/dsgepers/hass-zakgeld` toe als **aangepaste repository**, categorie **Integratie**. Download **Zakgeld**. Herstart Home Assistant als daarom wordt gevraagd.
+Voeg `https://github.com/dsgepers/zakgeld` toe als **aangepaste repository**, categorie **Integratie**. Download **Zakgeld**. Herstart Home Assistant als daarom wordt gevraagd.
 
 Ga naar **Instellingen → Apparaten & diensten → Integratie toevoegen → Zakgeld**. Vul de naam, valuta en het beginsaldo in. Herhaal voor ieder kind. De standaardvaluta komt uit Home Assistant, met EUR als terugval.
 
@@ -42,6 +43,14 @@ Het scherm speelt bij pinnen een groen vinkje af en bij bijschrijven een opstijg
 Op een telefoon vult de terminal de beschikbare ruimte onder de bovenbalk. De transactiegeschiedenis open je met het geschiedenisicoon rechtsboven; de lijst verschijnt als overlay en sluit met het kruisje, Escape of een tik erbuiten. Tijdens een klaargezette betaling staat links **Wachten op NFC** met een aftellende klok, en rechts een kruisicoon om te annuleren. De twee knoppen delen de rij in een verhouding van 2:1.
 
 De valuta wordt gekozen bij het aanmaken van een rekening. Deze kan daarna niet worden omgezet: er is geen wisselkoersconversie. EUR heeft twee decimalen; valuta zoals JPY en KWD gebruiken hun eigen precisie.
+
+## Dashboardtaal
+
+Open bij een kind **Instellingen → Apparaten & diensten → Integraties → Zakgeld → Configureren → Dashboardtaal**. Deze instelling geldt voor het **gedeelde dashboard van alle kinderen** en wordt op de Home Assistant-server bewaard.
+
+Kies **English**, **Nederlands**, **Deutsch**, **Español**, **Français** of **Automatisch (Home Assistant)**. Automatisch volgt de taal van de Home Assistant-interface, inclusief regionale varianten zoals `de-DE` en `es-MX`. Is de taal niet ondersteund of niet ingesteld, dan gebruikt het dashboard **Engels**. Een expliciete taalkeuze heeft voorrang op Home Assistant en op de taal van de telefoon.
+
+Bedragen, datums, het decimaalteken, de geschiedenis, knoppen, NFC-status en meldingen gebruiken de gekozen taal. De configuratieschermen, entiteiten en acties volgen de gewone Home Assistant-taal. Een wijziging van de dashboardtaal is binnen enkele seconden zichtbaar en verandert geen saldi of klaargezette betalingen.
 
 ## NFC
 
@@ -121,6 +130,6 @@ npm ci
 npm run test:frontend
 ```
 
-Python 3.14 en Home Assistant 2026.12 zijn gebruikt voor de integratiecontrole. De interface is Nederlandstalig; configuratieschermen hebben ook Engelse vertalingen.
+Python 3.14 en Home Assistant 2026.12 zijn gebruikt voor de integratiecontrole. Dashboard, configuratie, entiteiten en acties ondersteunen Engels, Nederlands, Duits, Spaans en Frans.
 
 MIT-licentie.

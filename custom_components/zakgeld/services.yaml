@@ -1,63 +1,55 @@
 prepare:
-  name: Transactie klaarzetten
-  description: Zet een transactie vijf minuten klaar voor NFC of de uitvoerknop.
   fields:
     account_id:
       required: true
       selector:
-        text:
+        text: null
     amount:
       required: true
       example: '2.50'
       selector:
-        text:
+        text: null
     direction:
       required: true
       selector:
         select:
           options:
-            - deposit
-            - withdraw
+          - deposit
+          - withdraw
+          translation_key: transaction_direction
 execute:
-  name: Transactie uitvoeren
-  description: Voer de klaargezette transactie eenmaal uit.
   fields:
     account_id:
       required: true
       selector:
-        text:
+        text: null
 transact:
-  name: Direct bij- of afschrijven
-  description: Voer direct een transactie uit, bijvoorbeeld voor wekelijks zakgeld.
   fields:
     account_id:
       required: true
       selector:
-        text:
+        text: null
     amount:
       required: true
       selector:
-        text:
+        text: null
     direction:
       required: true
       selector:
         select:
           options:
-            - deposit
-            - withdraw
+          - deposit
+          - withdraw
+          translation_key: transaction_direction
     request_id:
-      description: Optionele unieke sleutel; een herhaling binnen de laatste 100 transacties boekt niet opnieuw.
       selector:
-        text:
+        text: null
 cancel:
-  name: Klaargezette betaling annuleren
-  description: Wis de klaargezette betaling zonder het saldo te veranderen.
   fields:
     account_id:
       required: true
       selector:
-        text:
+        text: null
     draft_id:
-      description: Optionele ID van de verwachte opdracht om een inmiddels vervangen betaling niet te annuleren.
       selector:
-        text:
+        text: null

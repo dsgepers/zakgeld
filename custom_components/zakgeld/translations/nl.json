@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Een rekening voor je kind",
-        "description": "Voeg Zakgeld eenmaal per kind toe. Bedragen worden lokaal bewaard.",
+        "description": "Voeg Zakgeld eenmaal per kind toe. Bedragen en transacties worden lokaal bewaard.",
         "data": {
           "name": "Naam kind",
           "currency": "Valuta (ISO-code)",
@@ -19,16 +19,149 @@
   "options": {
     "step": {
       "init": {
-        "title": "Betalingsopties",
-        "description": "Schakel Alleen NFC-betalingen in om bedragen in de terminal alleen te bevestigen en klaar te zetten. Scan daarna een tag om te betalen. Koppel optioneel een tag-ID uit Instellingen → Tags, of blijf je bestaande NFC-automatisering gebruiken.",
+        "title": "Betalings- en dashboardopties",
+        "description": "Zet betalingen klaar voor NFC en koppel optioneel een tag, of blijf je bestaande NFC-automatisering gebruiken.",
         "data": {
           "tag_id": "NFC tag-ID",
-          "nfc_only": "Alleen NFC-betalingen"
+          "nfc_only": "Alleen NFC-betalingen",
+          "dashboard_language": "Dashboardtaal"
+        },
+        "data_description": {
+          "dashboard_language": "Geldt voor het gedeelde dashboard van alle kinderen. Automatisch volgt Home Assistant; niet-ondersteunde talen vallen terug op Engels."
         }
       }
     },
     "error": {
       "tag_in_use": "Deze tag is al gekoppeld aan een ander kind."
+    },
+    "abort": {
+      "invalid_language": "Kies een ondersteunde dashboardtaal."
+    }
+  },
+  "selector": {
+    "dashboard_language": {
+      "options": {
+        "auto": "Automatisch (Home Assistant)",
+        "en": "English",
+        "nl": "Nederlands",
+        "de": "Deutsch",
+        "es": "Español",
+        "fr": "Français"
+      }
+    },
+    "transaction_direction": {
+      "options": {
+        "deposit": "Bijschrijven",
+        "withdraw": "Afschrijven"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "balance": {
+        "name": "Saldo"
+      }
+    },
+    "button": {
+      "execute": {
+        "name": "Transactie uitvoeren"
+      }
+    }
+  },
+  "services": {
+    "prepare": {
+      "name": "Transactie klaarzetten",
+      "description": "Zet een transactie vijf minuten klaar voor NFC of de uitvoerknop.",
+      "fields": {
+        "account_id": {
+          "name": "Rekening-ID"
+        },
+        "amount": {
+          "name": "Bedrag"
+        },
+        "direction": {
+          "name": "Richting"
+        }
+      }
+    },
+    "execute": {
+      "name": "Klaargezette transactie uitvoeren",
+      "description": "Voer de klaargezette transactie eenmaal uit.",
+      "fields": {
+        "account_id": {
+          "name": "Rekening-ID"
+        }
+      }
+    },
+    "transact": {
+      "name": "Direct bij- of afschrijven",
+      "description": "Voer direct een transactie uit, bijvoorbeeld voor wekelijks zakgeld.",
+      "fields": {
+        "account_id": {
+          "name": "Rekening-ID"
+        },
+        "amount": {
+          "name": "Bedrag"
+        },
+        "direction": {
+          "name": "Richting"
+        },
+        "request_id": {
+          "name": "Unieke aanvraag-ID",
+          "description": "Optionele unieke sleutel; een herhaling boekt niet opnieuw zolang de transactie in de laatste 100 staat."
+        }
+      }
+    },
+    "cancel": {
+      "name": "Klaargezette betaling annuleren",
+      "description": "Wis de klaargezette betaling zonder het saldo te veranderen.",
+      "fields": {
+        "account_id": {
+          "name": "Rekening-ID"
+        },
+        "draft_id": {
+          "name": "ID van de klaargezette betaling",
+          "description": "Optionele verwachte betalings-ID om een nieuwere vervangende betaling niet te annuleren."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_currency": {
+      "message": "Kies een geldige ISO-valuta, bijvoorbeeld EUR."
+    },
+    "invalid_amount": {
+      "message": "Vul een geldig bedrag in."
+    },
+    "amount_precision": {
+      "message": "Vul een positief bedrag in met de juiste decimalen."
+    },
+    "draft_changed": {
+      "message": "De klaargezette betaling is gewijzigd. Controleer het bedrag opnieuw."
+    },
+    "invalid_direction": {
+      "message": "Kies bijschrijven of afschrijven."
+    },
+    "draft_expired": {
+      "message": "Zet eerst een bedrag klaar (maximaal 5 minuten geldig)."
+    },
+    "insufficient_funds": {
+      "message": "Onvoldoende saldo"
+    },
+    "balance_limit": {
+      "message": "Het maximale saldo is bereikt."
+    },
+    "account_not_found": {
+      "message": "Rekening niet gevonden."
+    },
+    "nfc_required": {
+      "message": "Deze rekening wacht op NFC. Scan de tag om te betalen."
+    },
+    "transaction_failed": {
+      "message": "Transactie mislukt. Probeer opnieuw."
+    },
+    "invalid_input": {
+      "message": "Controleer de betalingsgegevens en probeer opnieuw."
     }
   }
 }

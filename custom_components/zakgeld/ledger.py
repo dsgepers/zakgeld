@@ -8,10 +8,17 @@ from uuid import uuid4
 from babel.numbers import get_currency_precision, list_currencies
 
 
+class LedgerError(ValueError):
+    """An accounting failure with a stable key for translated user feedback."""
+    def __init__(self, code, message):
+        self.code = code
+        super().__init__(message)
+
+
 def currency_code(value):
     code = str(value).strip().upper()
     if code not in list_currencies():
-        raise ValueError("Kies een geldige ISO-valuta, bijvoorbeeld EUR")
+        raise LedgerError("invalid_currency", "Kies een geldige ISO-valuta, bijvoorbeeld EUR")
     return code
 
 
@@ -20,12 +27,12 @@ def minor_units(value, currency, allow_zero=False):
         amount = Decimal(str(value).replace(",", "."))
         scaled = amount * 10 ** get_currency_precision(currency)
         if not scaled.is_finite() or scaled < 0 or scaled > 10**12:
-            raise ValueError("Ongeldig bedrag")
+            raise LedgerError("invalid_amount", "Ongeldig bedrag")
         if scaled != scaled.to_integral_value() or (not allow_zero and scaled == 0):
-            raise ValueError("Vul een positief bedrag in met de juiste decimalen")
+            raise LedgerError("amount_precision", "Vul een positief bedrag in met de juiste decimalen")
         return int(scaled)
     except (InvalidOperation, TypeError) as err:
-        raise ValueError("Ongeldig bedrag") from err
+        raise LedgerError("invalid_amount", "Ongeldig bedrag") from err
 
 
 class Account:
@@ -57,7 +64,7 @@ class Account:
             if draft is None:
                 return False
             if draft_id is not None and draft["id"] != draft_id:
-                raise ValueError("De klaargezette betaling is gewijzigd. Controleer het bedrag opnieuw.")
+                raise LedgerError("draft_changed", "De klaargezette betaling is gewijzigd. Controleer het bedrag opnieuw.")
             data = deepcopy(self.data)
             data.update(draft=None, result=None)
             await self.commit(data)
@@ -66,7 +73,7 @@ class Account:
     @staticmethod
     def validate_direction(direction):
         if direction not in ("deposit", "withdraw"):
-            raise ValueError("Kies bijschrijven of afschrijven")
+            raise LedgerError("invalid_direction", "Kies bijschrijven of afschrijven")
 
     async def execute(self, amount=None, direction=None, request_id=None):
         async with self.lock:
@@ -78,22 +85,22 @@ class Account:
             if amount is None:
                 draft = data["draft"]
                 if not draft or draft["expires"] <= self.clock():
-                    raise ValueError("Zet eerst een bedrag klaar (maximaal 5 minuten geldig)")
+                    raise LedgerError("draft_expired", "Zet eerst een bedrag klaar (maximaal 5 minuten geldig)")
                 units, direction, request_id = draft["amount"], draft["direction"], draft["id"]
             else:
                 units = minor_units(amount, self.currency)
             self.validate_direction(direction)
             if direction == "withdraw" and units > data["balance"]:
-                data["result"] = {"success": False, "message": "Onvoldoende saldo", "time": self.clock()}
+                data["result"] = {"success": False, "code": "insufficient_funds", "message": "Onvoldoende saldo", "time": self.clock()}
                 await self.commit(data)
-                raise ValueError("Onvoldoende saldo")
+                raise LedgerError("insufficient_funds", "Onvoldoende saldo")
             balance = data["balance"] + (units if direction == "deposit" else -units)
             if balance > 10**12:
-                raise ValueError("Het maximale saldo is bereikt")
+                raise LedgerError("balance_limit", "Het maximale saldo is bereikt")
             item = {"id": request_id or uuid4().hex, "amount": units, "direction": direction,
                     "balance": balance, "time": self.clock()}
             data.update(balance=balance, draft=None,
                         history=[item, *data["history"]][:100],
-                        result={"success": True, "message": "Transactie geslaagd", "time": self.clock()})
+                        result={"success": True, "code": "transaction_success", "message": "Transactie geslaagd", "time": self.clock()})
             await self.commit(data)
             return {"success": True, **item}
