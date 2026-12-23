@@ -22,12 +22,13 @@
         "title": "Opciones de pago y del panel",
         "description": "Prepara pagos para NFC y vincula una etiqueta si lo deseas, o sigue usando tu automatización NFC actual.",
         "data": {
-          "tag_id": "ID de etiqueta NFC",
+          "tag_id": "Etiqueta NFC",
           "nfc_only": "Solo pagos NFC",
           "dashboard_language": "Idioma del panel"
         },
         "data_description": {
-          "dashboard_language": "Se aplica al panel compartido de todos los menores. Automático sigue el idioma de Home Assistant; si no está disponible, se usa inglés."
+          "dashboard_language": "Se aplica al panel compartido de todos los menores. Automático sigue el idioma de Home Assistant; si no está disponible, se usa inglés.",
+          "tag_id": "Elige una etiqueta registrada para este menor. Elige «Sin etiqueta» para desvincularla o usar tu propia automatización NFC. Añade o cambia el nombre de las etiquetas en Ajustes → Etiquetas y vuelve a abrir este diálogo."
         }
       }
     },
@@ -53,6 +54,11 @@
       "options": {
         "deposit": "Añadir dinero",
         "withdraw": "Retirar"
+      }
+    },
+    "nfc_tag": {
+      "options": {
+        "none": "Sin etiqueta"
       }
     }
   },

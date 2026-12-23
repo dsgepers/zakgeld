@@ -22,12 +22,13 @@
         "title": "Betalings- en dashboardopties",
         "description": "Zet betalingen klaar voor NFC en koppel optioneel een tag, of blijf je bestaande NFC-automatisering gebruiken.",
         "data": {
-          "tag_id": "NFC tag-ID",
+          "tag_id": "NFC-tag",
           "nfc_only": "Alleen NFC-betalingen",
           "dashboard_language": "Dashboardtaal"
         },
         "data_description": {
-          "dashboard_language": "Geldt voor het gedeelde dashboard van alle kinderen. Automatisch volgt Home Assistant; niet-ondersteunde talen vallen terug op Engels."
+          "dashboard_language": "Geldt voor het gedeelde dashboard van alle kinderen. Automatisch volgt Home Assistant; niet-ondersteunde talen vallen terug op Engels.",
+          "tag_id": "Kies een geregistreerde tag voor dit kind. Kies “Geen tag” om de koppeling te wissen of je eigen NFC-automatisering te gebruiken. Voeg tags toe of wijzig hun naam via Instellingen → Tags en open dit venster opnieuw."
         }
       }
     },
@@ -53,6 +54,11 @@
       "options": {
         "deposit": "Bijschrijven",
         "withdraw": "Afschrijven"
+      }
+    },
+    "nfc_tag": {
+      "options": {
+        "none": "Geen tag"
       }
     }
   },

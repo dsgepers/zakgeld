@@ -22,12 +22,13 @@
         "title": "Payment and dashboard options",
         "description": "Prepare payments for NFC and optionally link a tag, or keep using your existing NFC automation.",
         "data": {
-          "tag_id": "NFC tag ID",
+          "tag_id": "NFC tag",
           "nfc_only": "NFC-only payments",
           "dashboard_language": "Dashboard language"
         },
         "data_description": {
-          "dashboard_language": "Applies to the shared dashboard for all children. Automatic follows Home Assistant; unsupported languages fall back to English."
+          "dashboard_language": "Applies to the shared dashboard for all children. Automatic follows Home Assistant; unsupported languages fall back to English.",
+          "tag_id": "Choose a registered tag for this child. Choose “No tag” to unlink it or use your own NFC automation. Add or rename tags under Settings → Tags, then reopen this dialog."
         }
       }
     },
@@ -53,6 +54,11 @@
       "options": {
         "deposit": "Add money",
         "withdraw": "Withdraw"
+      }
+    },
+    "nfc_tag": {
+      "options": {
+        "none": "No tag"
       }
     }
   },

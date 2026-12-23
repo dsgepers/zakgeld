@@ -22,12 +22,13 @@
         "title": "Zahlungs- und Dashboard-Einstellungen",
         "description": "Bereite Zahlungen für NFC vor und verknüpfe optional einen Tag oder nutze deine bestehende NFC-Automation weiter.",
         "data": {
-          "tag_id": "NFC-Tag-ID",
+          "tag_id": "NFC-Tag",
           "nfc_only": "Nur NFC-Zahlungen",
           "dashboard_language": "Dashboard-Sprache"
         },
         "data_description": {
-          "dashboard_language": "Gilt für das gemeinsame Dashboard aller Kinder. Automatisch folgt Home Assistant; nicht unterstützte Sprachen werden durch Englisch ersetzt."
+          "dashboard_language": "Gilt für das gemeinsame Dashboard aller Kinder. Automatisch folgt Home Assistant; nicht unterstützte Sprachen werden durch Englisch ersetzt.",
+          "tag_id": "Wähle einen registrierten Tag für dieses Kind. Wähle „Kein Tag“, um die Verknüpfung zu entfernen oder eine eigene NFC-Automation zu verwenden. Verwalte Tags unter Einstellungen → Tags und öffne diesen Dialog erneut."
         }
       }
     },
@@ -53,6 +54,11 @@
       "options": {
         "deposit": "Einzahlen",
         "withdraw": "Abheben"
+      }
+    },
+    "nfc_tag": {
+      "options": {
+        "none": "Kein Tag"
       }
     }
   },

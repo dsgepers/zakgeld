@@ -54,7 +54,7 @@ Bedragen, datums, het decimaalteken, de geschiedenis, knoppen, NFC-status en mel
 
 ## NFC
 
-Stel bij **Instellingen → Tags** een tag in via de Home Assistant Companion-app of gebruik een NFC-lezer die het Home Assistant-event `tag_scanned` verstuurt. Open daarna de opties van de Zakgeld-integratie van het kind en vul diens **NFC tag-ID** in. Iedere gekoppelde tag hoort bij één kind.
+Stel bij **Instellingen → Tags** een tag in via de Home Assistant Companion-app of gebruik een NFC-lezer die het Home Assistant-event `tag_scanned` verstuurt. Open daarna de opties van de Zakgeld-integratie van het kind en kies de tag bij **NFC-tag**. De dropdown toont de namen uit het Home Assistant-tagoverzicht. Elk kind heeft een eigen tagkeuze; één tag kan aan maximaal één kind tegelijk worden gekoppeld. Kies **Geen tag** om de directe koppeling te wissen. Voeg nieuwe tags toe of wijzig hun naam via **Instellingen → Tags** en open daarna de opties opnieuw. Een eerder ingestelde, niet-geregistreerde tag-ID blijft behouden.
 
 Kies in de terminal dat kind, vul bedrag en richting in en druk op **Klaarzetten voor NFC**. Scan binnen vijf minuten de tag om de transactie uit te voeren. Het bedrag wordt na succes gewist. Een tweede scan kan dezelfde opdracht daardoor niet opnieuw uitvoeren. Zonder klaargezet bedrag kan een scan geen geld boeken. Een afgewezen opname blijft tot de vervaltijd klaarstaan.
 
@@ -66,7 +66,7 @@ De hoofdknop in de terminal heet dan **Bevestig bedrag**. Deze zet het gekozen b
 
 Met **Annuleren** wis je de klaargezette betaling; het saldo en de transactiegeschiedenis blijven gelijk. Annuleren is ook beschikbaar bij klaargezette betalingen in de gewone modus. Na een geslaagde scan verschijnt de bestaande betaalanimatie en is de opdracht gewist.
 
-Je bestaande NFC-automatisering met de knop **Transactie uitvoeren** of de actie `zakgeld.execute` blijft werken. De instelling stuurt de terminal: gewone Home Assistant-acties voor automatiseringen, zoals automatisch zakgeld bijschrijven, blijven beschikbaar. Je kunt dus ook je eigen NFC-automatisering gebruiken zonder een tag-ID in de integratie zelf in te vullen.
+Je bestaande NFC-automatisering met de knop **Transactie uitvoeren** of de actie `zakgeld.execute` blijft werken. De instelling stuurt de terminal: gewone Home Assistant-acties voor automatiseringen, zoals automatisch zakgeld bijschrijven, blijven beschikbaar. Je kunt dus ook je eigen NFC-automatisering gebruiken zonder een tag rechtstreeks aan de integratie te koppelen.
 
 Een opdracht hoort bij de rekening en is gedeeld tussen ingelogde apparaten. Een nieuwe opdracht voor hetzelfde kind vervangt de vorige. De terminal toont de klaargezette opdracht en het resultaat ook wanneer de NFC-scan op een ander apparaat plaatsvindt.
 

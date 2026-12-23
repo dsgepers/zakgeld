@@ -9,6 +9,7 @@
     "frontend",
     "http",
     "panel_custom",
+    "tag",
     "websocket_api"
   ],
   "documentation": "https://github.com/dsgepers/zakgeld",
@@ -18,5 +19,5 @@
   "requirements": [
     "babel>=2.18.0"
   ],
-  "version": "1.4.0"
+  "version": "1.4.1"
 }
